@@ -1,0 +1,8 @@
+{
+  "rewrites": [{ "source": "/((?!api/|assets/|\\.well-known/).*)", "destination": "/index.html" }],
+  "headers": [
+    { "source": "/hisaab.apk", "headers": [{ "key": "Content-Type", "value": "application/vnd.android.package-archive" }, { "key": "Content-Disposition", "value": "attachment; filename=Hisaab.apk" }] },
+    { "source": "/.well-known/assetlinks.json", "headers": [{ "key": "Content-Type", "value": "application/json" }] },
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}

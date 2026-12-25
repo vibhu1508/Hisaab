@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.hisaab.split",
+    "sha256_cert_fingerprints": ["8E:3B:73:64:3A:3C:63:D3:38:7D:33:B8:7B:85:9E:5D:84:88:13:E2:03:A0:18:A8:12:78:4E:61:FB:7B:86:7B"]
+  }
+}]

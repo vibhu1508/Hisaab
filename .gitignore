@@ -1,0 +1,16 @@
+node_modules
+dist
+.vercel
+.env*
+
+# Android signing key and build output: the key must never be published
+*.keystore
+*.jks
+.keystore-password
+*.idsig
+*.aab
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+.DS_Store
