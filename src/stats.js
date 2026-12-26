@@ -6,6 +6,7 @@ export const GROUPS = {
   food: { label: 'Food & drinks', color: '#e76624' },
   stay: { label: 'Stay', color: '#00a888' },
   shopping: { label: 'Shopping', color: '#d28e05' },
+  home: { label: 'Home & bills', color: '#8f7af0' },
   fun: { label: 'Activities', color: '#e24d8b' },
   other: { label: 'Other', color: '#8d8d8d' },
 };
@@ -18,6 +19,7 @@ const KINDS = [
   ['Dinner', 'food', 'dinner'],
   ['Tea & snacks', 'food', 'tea chai coffee snack snacks pakode pakora momos maggi bakery softy icecream paan dessert chaat papad cake samosa kachori jalebi mithai golgappe panipuri bhel vadapav चाय'],
   ['Meals', 'food', 'khana khaana khaane roti sabzi sabji dal daal chawal chole paneer thukpa siddu खाना food meal biryani thali rice rajma chana pizza burger dominos sandwich dhaba restaurant'],
+  ['Groceries', 'food', 'grocery groceries kirana ration milk doodh atta eggs vegetables fruits'],
   ['Drinks', 'food', 'booze beer wine alcohol juice lassi sharab daru daaru'],
   ['Bus', 'travel', 'bus volvo traveller बस'],
   ['Cab & auto', 'travel', 'cab taxi auto uber ola rapido rickshaw riksha gaadi gadi tempo'],
@@ -31,7 +33,10 @@ const KINDS = [
   ['Clothes', 'shopping', 'clothes jacket pajama pajamas pyjama pyjamas shawl socks cap topa topi windcheater windsheeter gloves muffler sweater dress shoes shirt kapde kapda kurta joote jute chappal moje dupatta कपड़े टोपी'],
   ['Gifts & souvenirs', 'shopping', 'gift gifts souvenir souvenirs magnet magnets chime incense flag book books tibetan tibetian'],
   ['Bags & gear', 'shopping', 'bag bags pillow pilow cover'],
-  ['Activities', 'fun', 'trek rafting paragliding zipline skiing museum movie safari'],
+  ['Rent', 'home', 'rent houserent'],
+  ['Bills', 'home', 'housebill electricity bijli wifi broadband recharge netflix spotify cylinder lpg बिजली'],
+  ['Household', 'home', 'maid plumber electrician furniture sofa mattress fridge detergent broom'],
+  ['Activities', 'fun', 'trek rafting paragliding zipline skiing museum movie safari turf badminton cricket football bowling gym concert arcade swimming'],
   ['Health', 'other', 'medicine medicines pharmacy doctor dawai dawa दवाई'],
   ['Washroom', 'other', 'toilet washroom'],
 ];
@@ -41,20 +46,26 @@ const BY_TAG = {
   taxi: ['travel', 'Cab & auto'], bus: ['travel', 'Bus'], train: ['travel', 'Train & metro'], flight: ['travel', 'Flights'],
   rental: ['travel', 'Rentals'], fuel: ['travel', 'Fuel & tolls'], stay: ['stay', 'Hotels'],
   tickets: ['fun', 'Tickets'], activities: ['fun', 'Activities'], shopping: ['shopping', 'Shopping'],
+  rent: ['home', 'Rent'], bills: ['home', 'Bills'], household: ['home', 'Household'],
 };
+
+/** Lower-cased name with two-word things joined up, so "room rent" isn't read as a hotel room or "water bill" as a drink. */
+export const phrases = (title) => title.toLowerCase().replace(/cloak\s+room/g, 'cloakroom').replace(/pani\s+puri/g, 'panipuri')
+  .replace(/\b(?:room|flat|house|pg)\s+rent\b/g, 'houserent').replace(/\b(?:water|gas|light|power|phone|internet)\s+bill\b/g, 'housebill');
 
 const matches = (text) => text.normalize('NFC').split(/[^\p{L}\p{M}]+/u).map((w) => WORDS.get(w)).filter(Boolean);
 
 /** Type of an expense from its name first, its chosen icon second. `moved`: the name disagreed with the icon. */
 export function classify({ title, category }) {
   const [group, kind] = BY_TAG[category] || ['other', 'Other'];
-  const name = title.toLowerCase().replace(/cloak\s+room/g, 'cloakroom').replace(/pani\s+puri/g, 'panipuri');
+  const name = phrases(title);
   const all = matches(name);
   const agrees = all.find((m) => m.group === group);
   if (agrees) return { ...agrees, moved: false };
+  if (group === 'home') return { group, kind, moved: false }; // never the default icon, so it was picked on purpose
   // "Cab to hotel" is about the cab: look before to/at/from first.
   const m = matches(name.split(/\b(?:to|at|from|in|for)\b/)[0]).at(-1) || all.at(-1);
-  if (!m) return { group, kind, moved: false };
+  if (!m || (m.group === 'home' && ['stay', 'rental'].includes(category))) return { group, kind, moved: false }; // "rent" of a hotel or a scooty
   if (category === 'rental' && m.group === 'shopping') return { group: 'fun', kind: 'Gear on rent', moved: true };
   return { ...m, moved: true };
 }

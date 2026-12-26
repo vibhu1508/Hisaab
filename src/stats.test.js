@@ -12,6 +12,8 @@ assert.equal(type('Room heater', 'other'), 'stay/Room extras*');
 assert.equal(type('Snow Dress & Shoes', 'rental'), 'fun/Gear on rent*');
 assert.equal(type('To bandra', 'taxi'), 'travel/Cab & auto'); // name says nothing: use the icon
 assert.equal(type('Xyz', 'other'), 'other/Other');
+for (const [name, cat, want] of [['Room rent', 'food', 'home/Rent*'], ['December rent', 'rent', 'home/Rent'], ['Water bill', 'bills', 'home/Bills'], ['Water can', 'household', 'home/Household'], ['Electricity', 'other', 'home/Bills*'],
+  ['Hotel room rent', 'stay', 'stay/Hotels'], ['Rent', 'rental', 'travel/Rentals'], ['Milk', 'other', 'food/Groceries*'], ['Badminton court', 'activities', 'fun/Activities']]) assert.equal(type(name, cat), want, name);
 
 const at = (title, d) => dayOf({ title, created_at: new Date(2026, 11, d, 9).toISOString() }).getDate();
 assert.equal(at('20th Dinner', 21), 20);

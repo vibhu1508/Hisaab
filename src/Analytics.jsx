@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Check } from 'lucide-react';
-import { GROUPS, LEGS, analyse, journeys, people } from './stats.js';
+import { GROUPS, LEGS, analyse, dayOf, journeys, people } from './stats.js';
 import { inr, settlements } from './split.js';
 
 const rs = (paise) => inr(Math.round(paise / 100) * 100);
@@ -9,6 +9,7 @@ const short = (paise) => (paise >= 1e6 ? `${+(paise / 1e5).toFixed(1)}k` : Strin
 const date = (d, o = { day: 'numeric', month: 'short' }) => d.toLocaleDateString('en-IN', o);
 const pct = (v, total) => { const p = (v / total) * 100; return p < 1 ? '<1%' : `${Math.round(p)}%`; };
 const grow = { initial: { opacity: 0, height: 0 }, animate: { opacity: 1, height: 'auto' }, exit: { opacity: 0, height: 0 }, transition: { duration: 0.25 } };
+const monthOf = (d) => `${d.getFullYear()}-${d.getMonth()}`;
 const Dot = ({ id }) => <i className="dot" style={{ background: GROUPS[id].color }} />;
 
 // Round axis top whose half is also a round number.
@@ -16,11 +17,15 @@ const niceMax = (v) => { const p = 10 ** Math.floor(Math.log10(v)); return [1, 2
 
 export default function Analytics({ data, names, net, me }) {
   const [who, setWho] = useState('');
+  const [pickedMonth, setMonth] = useState('');
   const [open, setOpen] = useState(null);
   const [picked, setPicked] = useState(null);
-  const a = useMemo(() => analyse(data.expenses, who), [data.expenses, who]);
   const ppl = useMemo(() => people(data.members, data.expenses), [data]);
   const spent = useMemo(() => analyse(data.expenses), [data.expenses]);
+  const months = useMemo(() => [...new Map(spent.days.filter((d) => d.total).map((d) => [monthOf(d.date), d.date]))].reverse(), [spent]); // newest first
+  const month = months.some(([k]) => k === pickedMonth) ? pickedMonth : '';
+  const shown = useMemo(() => (month ? data.expenses.filter((e) => e.category !== 'settle' && monthOf(dayOf(e)) === month) : data.expenses), [data.expenses, month]);
+  const a = useMemo(() => analyse(shown, who), [shown, who]);
   if (!spent.total) return <div className="empty"><h3>Nothing to analyse yet</h3><p className="muted">Log an expense and the breakdown shows up here.</p></div>;
 
   const top = a.days.reduce((m, d) => (d.total > m.total ? d : m), a.days[0]);
@@ -30,7 +35,7 @@ export default function Analytics({ data, names, net, me }) {
   const step = Math.ceil(a.days.length / 8);
   const trips = journeys(a.items);
   const moved = a.items.filter((e) => e.moved).length;
-  const my = ppl.find((p) => p.id === me);
+  const my = people(data.members, shown).find((p) => p.id === me);
   const alone = ppl.reduce((s, p) => s + p.alone, 0);
   const plan = settlements(net);
 
@@ -40,16 +45,23 @@ export default function Analytics({ data, names, net, me }) {
         <div>
           <p className="muted small an-label">{who ? 'Your own spending. Friends don\'t get this page about you.' : 'Everyone\'s spending together.'}</p>
           <div className="chips">
-            {[['', 'Whole trip'], [me, 'Just me']].map(([id, label]) => (
+            {[['', 'Everyone'], [me, 'Just me']].map(([id, label]) => (
               <button key={id} className={`chip an-chip ${who === id ? 'on' : ''}`} aria-pressed={who === id} onClick={() => setWho(id)}>{label}</button>
             ))}
           </div>
         </div>
       )}
+      {months.length > 1 && (
+        <div className="chips">
+          {[['', 'All time'], ...months.map(([k, d]) => [k, date(d, { month: 'short', ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) })])].map(([k, label]) => (
+            <button key={k} className={`chip an-chip ${month === k ? 'on' : ''}`} aria-pressed={month === k} onClick={() => { setMonth(k); setPicked(null); }}>{label}</button>
+          ))}
+        </div>
+      )}
       {!a.total ? <p className="muted">No spending here yet.</p> : (
         <>
           <div className="an-tiles">
-            <div className="card"><span className="muted small">{who ? 'You spent' : 'Trip total'}</span><b className="num">{rs(a.total)}</b><span className="small">{a.items.length} expenses</span></div>
+            <div className="card"><span className="muted small">{who ? 'You spent' : 'Total'}</span><b className="num">{rs(a.total)}</b><span className="small">{a.items.length} expenses</span></div>
             <div className="card"><span className="muted small">Per day</span><b className="num">{rs(a.total / a.days.length)}</b><span className="small">{a.days.length} day{a.days.length > 1 ? 's' : ''}, {date(a.days[0].date)} – {date(a.days.at(-1).date)}</span></div>
             <div className="card"><span className="muted small">Costliest day</span><b>{date(top.date)}</b><span className="small">{rs(top.total)}</span></div>
             <div className="card"><span className="muted small">Most went on</span><b>{GROUPS[[...a.groups].sort((x, y) => y.total - x.total)[0].id].label}</b><span className="small">{pct(Math.max(...a.groups.map((g) => g.total)), a.total)} of it</span></div>
@@ -157,7 +169,7 @@ export default function Analytics({ data, names, net, me }) {
         </>
       )}
 
-      {!who && data.members.length > 1 && (
+      {!who && !month && data.members.length > 1 && (
         <section>
           <h3 className="section-title">Who spent what</h3>
           <div className="card an-card">

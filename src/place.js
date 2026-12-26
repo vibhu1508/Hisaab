@@ -1,4 +1,4 @@
-// Finds a photo of the place a trip is named after. The trip's name (nothing else) goes to Wikipedia.
+// Finds a photo of the place a trip is named after. Only trips: the trip's name (nothing else) goes to Wikipedia.
 const PLACE = /\b(town|village|city|hill station|state|valley|island|beach|region|district|capital|lake|municipality|country|territory|settlement|resort|metropolis)\b/i;
 const words = (s) => s.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 2);
 

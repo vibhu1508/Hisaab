@@ -5,10 +5,11 @@ import {
   UtensilsCrossed, Coffee, Wine, ShoppingCart, CarTaxiFront, BusFront, TrainFront, Plane, Car, KeyRound, Fuel,
   BedDouble, Ticket, MountainSnow, ShoppingBag, Receipt, HandCoins, Plus, ArrowLeft, Share2, Trash2, Check,
   Users, StickyNote, ChevronRight, Bell, CloudOff, Smartphone, Download, Mountain, TreePalm, Tent, Building2, Sparkles, ArrowRight,
+  House, Zap, Wrench, Dumbbell, Clapperboard, Briefcase, Gift,
 } from 'lucide-react';
 import { LOGO_PX, LOGO_SIZE, logoPath } from './logo.js';
 import Analytics from './Analytics.jsx';
-import { LEGS, legOf, withLeg } from './stats.js';
+import { LEGS, legOf, phrases, withLeg } from './stats.js';
 import { findPlace } from './place.js';
 import { computeSplits, payersOf, balances, settlements, inr, toPaise } from './split.js';
 
@@ -110,29 +111,51 @@ const CATS = {
   food: { label: 'Food', Icon: UtensilsCrossed, words: 'food lunch dinner breakfast meal restaurant dhaba thali biryani pizza zomato swiggy' },
   cafe: { label: 'Café', Icon: Coffee, words: 'cafe coffee tea chai starbucks snacks' },
   drinks: { label: 'Drinks', Icon: Wine, words: 'drinks beer bar wine pub alcohol' },
-  groceries: { label: 'Groceries', Icon: ShoppingCart, words: 'grocery groceries blinkit zepto instamart water' },
+  groceries: { label: 'Groceries', Icon: ShoppingCart, words: 'grocery groceries blinkit zepto instamart bigbasket dmart kirana ration vegetables fruits milk doodh atta eggs water' },
+  rent: { label: 'Rent', Icon: House, words: 'rent houserent' },
+  bills: { label: 'Bills', Icon: Zap, words: 'housebill electricity bijli wifi broadband internet recharge gas cylinder lpg maintenance netflix spotify subscription' },
+  household: { label: 'Household', Icon: Wrench, words: 'maid cook cleaning cleaner plumber electrician repair repairs furniture sofa mattress fridge detergent broom' },
   taxi: { label: 'Taxi', Icon: CarTaxiFront, words: 'taxi cab uber ola auto rickshaw rapido' },
   bus: { label: 'Bus', Icon: BusFront, words: 'bus volvo redbus' },
   train: { label: 'Train', Icon: TrainFront, words: 'train metro irctc railway local' },
   flight: { label: 'Flight', Icon: Plane, words: 'flight indigo airport plane air vistara' },
-  rental: { label: 'Rental', Icon: RentalIcon, words: 'rent rental scooty bike activa zoomcar self drive car hire' },
-  fuel: { label: 'Fuel', Icon: Fuel, words: 'fuel petrol diesel gas cng toll' },
+  rental: { label: 'Rental', Icon: RentalIcon, words: 'rental scooty bike activa zoomcar self drive car hire' },
+  fuel: { label: 'Fuel', Icon: Fuel, words: 'fuel petrol diesel cng toll parking' },
   stay: { label: 'Stay', Icon: BedDouble, words: 'hotel stay hostel airbnb room resort oyo homestay' },
   tickets: { label: 'Tickets', Icon: Ticket, words: 'ticket tickets entry movie show museum pass' },
-  activities: { label: 'Activities', Icon: MountainSnow, words: 'trek activity rafting paragliding tour scuba adventure' },
+  activities: { label: 'Activities', Icon: MountainSnow, words: 'trek activity rafting paragliding tour scuba adventure turf badminton cricket football bowling gym concert arcade swimming' },
   shopping: { label: 'Shopping', Icon: ShoppingBag, words: 'shopping souvenir clothes market gift' },
   other: { label: 'Other', Icon: Receipt, words: '' },
   settle: { label: 'Settlement', Icon: HandCoins, words: '' },
 };
 const PICKABLE = Object.keys(CATS).filter((k) => k !== 'settle');
 const guessCategory = (title) => {
-  const w = title.toLowerCase().split(/\W+/).filter(Boolean);
-  return PICKABLE.find((k) => w.some((x) => CATS[k].words.split(' ').includes(x)));
+  const w = phrases(title).split(/\W+/).filter(Boolean);
+  // Rent last: "Bike rent" is a rental.
+  return [...PICKABLE.filter((k) => k !== 'rent'), 'rent'].find((k) => w.some((x) => CATS[k].words.split(' ').includes(x)));
 };
 const CatIcon = ({ cat, size = 22 }) => { const C = (CATS[cat] || CATS.other).Icon; return <C size={size} strokeWidth={1.8} />; };
 
-const TRIP_ICONS = { plane: Plane, mountain: Mountain, beach: TreePalm, camp: Tent, city: Building2, road: Car, train: TrainFront, party: Sparkles };
-const TripIcon = ({ icon, size = 22 }) => { const C = TRIP_ICONS[icon] || Plane; return <C size={size} strokeWidth={1.8} />; };
+// What a group is for. The key is what the database stores; `eg` is the example name shown in the form.
+const COVERS = {
+  home: { label: 'Home', Icon: House, eg: 'Flat 302' },
+  food: { label: 'Food', Icon: UtensilsCrossed, eg: 'Friday dinner' },
+  party: { label: 'Party', Icon: Sparkles, eg: "Meera's birthday" },
+  sport: { label: 'Sports', Icon: Dumbbell, eg: 'Sunday turf' },
+  movie: { label: 'Movie', Icon: Clapperboard, eg: 'Movie night' },
+  work: { label: 'Work', Icon: Briefcase, eg: 'Office lunches' },
+  gift: { label: 'Gift', Icon: Gift, eg: 'Farewell gift' },
+  other: { label: 'Other', Icon: Users, eg: 'Shared bills' },
+  plane: { label: 'Trip', Icon: Plane, travel: true },
+  road: { label: 'Drive', Icon: Car, travel: true },
+  train: { label: 'Train', Icon: TrainFront, travel: true },
+  mountain: { label: 'Hills', Icon: Mountain, travel: true },
+  beach: { label: 'Beach', Icon: TreePalm, travel: true },
+  camp: { label: 'Camp', Icon: Tent, travel: true },
+  city: { label: 'City', Icon: Building2, travel: true },
+};
+const coverOf = (key) => COVERS[key] || COVERS.plane; // the oldest groups stored an emoji, and were all trips
+const TripIcon = ({ icon, size = 22 }) => { const C = coverOf(icon).Icon; return <C size={size} strokeWidth={1.8} />; };
 
 /* ---------- small UI ---------- */
 const spring = { type: 'spring', stiffness: 420, damping: 34 };
@@ -231,7 +254,7 @@ function FloatingCoins() {
 }
 
 /* ---------- screens ---------- */
-function Onboarding({ onDone, heading = 'Split trip money,\nfair and square.', cta = 'Get started' }) {
+function Onboarding({ onDone, heading = 'Split any bill,\nfair and square.', cta = 'Get started' }) {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -248,7 +271,7 @@ function Onboarding({ onDone, heading = 'Split trip money,\nfair and square.', c
         <Logo size={72} animated />
       </motion.div>
       <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.6, ease }}>{heading}</motion.h1>
-      <motion.p className="muted" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>Equal, by percentage or exact amounts. All in ₹.</motion.p>
+      <motion.p className="muted" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>For your flat, a night out, a game or a trip. All in ₹.</motion.p>
       <motion.div className="onboard-form" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.6, ease }}>
         <label className="field"><span>Your name</span>
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" maxLength={40} />
@@ -276,25 +299,25 @@ function Home({ user, r, toast }) {
         <Avatar name={user.name} size={34} />
       </header>
       <motion.section className="hero" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
-        <p className="muted">Hey {user.name.split(' ')[0]}, across all trips</p>
+        <p className="muted">Hey {user.name.split(' ')[0]}, across all groups</p>
         <Money value={total} className="hero-amt" />
-        <p className="muted small">{trips ? `${trips.length} trip${trips.length === 1 ? '' : 's'}` : ' '}</p>
+        <p className="muted small">{trips ? `${trips.length} group${trips.length === 1 ? '' : 's'}` : ' '}</p>
       </motion.section>
       <GetApp />
       {!user.google && (
         <div className="card save-card">
-          <span className="grow"><b>Don't lose your trips</b><span className="muted small">Open them on any phone</span></span>
+          <span className="grow"><b>Don't lose your groups</b><span className="muted small">Open them on any phone</span></span>
           <GoogleButton label="Link" className="primary" />
         </div>
       )}
-      <h3 className="section-title">Your trips</h3>
+      <h3 className="section-title">Your groups</h3>
       {err && <p className="err">{err}</p>}
       {!trips && !err && <div className="skeletons">{[0, 1, 2].map((i) => <div key={i} className="skeleton" />)}</div>}
       {trips?.length === 0 && (
         <motion.div className="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <FloatingCoins />
-          <h3>No trips yet</h3>
-          <p className="muted">Create one, then share the invite link with your friends.</p>
+          <h3>No groups yet</h3>
+          <p className="muted">Make one for your flat, a night out, a game or a trip, then share the invite link.</p>
         </motion.div>
       )}
       <div className="list">
@@ -312,8 +335,8 @@ function Home({ user, r, toast }) {
           ))}
         </AnimatePresence>
       </div>
-      <Fab onClick={() => r.openSheet('newTrip')} label="New trip" />
-      <NewTripSheet open={r.sheet === 'newTrip'} onClose={r.back} onCreated={(t) => { toast('Trip created'); r.go(`/t/${t.id}`, { replace: true }); }} />
+      <Fab onClick={() => r.openSheet('newTrip')} label="New group" />
+      <NewTripSheet open={r.sheet === 'newTrip'} onClose={r.back} onCreated={(t) => { toast('Group created'); r.go(`/t/${t.id}`, { replace: true }); }} />
     </Screen>
   );
 }
@@ -338,35 +361,36 @@ const Fab = ({ onClick, label }) => (
 
 function NewTripSheet({ open, onClose, onCreated }) {
   const [name, setName] = useState('');
-  const [icon, setIcon] = useState('plane');
+  const [icon, setIcon] = useState('home');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const submit = async (e) => {
     e.preventDefault();
-    if (!name.trim()) return setErr('Give your trip a name');
+    if (!name.trim()) return setErr('Give your group a name');
     setBusy(true); setErr('');
     try { onCreated(await api('createTrip', { name, emoji: icon })); setName(''); }
     catch (x) { setErr(x.message); }
     setBusy(false);
   };
   return (
-    <Sheet open={open} onClose={onClose} title="New trip">
+    <Sheet open={open} onClose={onClose} title="New group">
       <form onSubmit={submit} className="stack">
-        <label className="field"><span>Trip name</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Goa with the gang" maxLength={60} />
-        </label>
-        <div className="field"><span>Cover</span>
-          <div className="icon-row">
-            {Object.keys(TRIP_ICONS).map((k) => (
-              <motion.button type="button" key={k} whileTap={{ scale: 0.9 }} className={`pick ${icon === k ? 'on' : ''}`} onClick={() => setIcon(k)} aria-label={k}>
-                {icon === k && <motion.span layoutId="tripIconSel" className="pick-bg" transition={spring} />}
-                <TripIcon icon={k} />
+        <div className="field"><span>What is it for?</span>
+          <div className="cat-grid">
+            {Object.entries(COVERS).map(([k, { label }]) => (
+              <motion.button type="button" key={k} whileTap={{ scale: 0.9 }} className={`cat ${icon === k ? 'on' : ''}`} aria-pressed={icon === k} onClick={() => setIcon(k)}>
+                {icon === k && <motion.span layoutId="tripIconSel" className="cat-bg" transition={spring} />}
+                <span className="cat-icon"><TripIcon icon={k} /></span>
+                <span className="cat-label">{label}</span>
               </motion.button>
             ))}
           </div>
         </div>
+        <label className="field"><span>Group name</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={COVERS[icon].eg || 'Goa with the gang'} maxLength={60} />
+        </label>
         {err && <p className="err">{err}</p>}
-        <Btn className="primary big" disabled={busy}>{busy ? 'Creating…' : 'Create trip'}</Btn>
+        <Btn className="primary big" disabled={busy}>{busy ? 'Creating…' : 'Create group'}</Btn>
       </form>
     </Sheet>
   );
@@ -457,7 +481,7 @@ function Trip({ id, user, r, toast }) {
       {data && (
         <>
           <motion.section className="summary" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
-            <p className="muted small">Total trip spend</p>
+            <p className="muted small">Total spend</p>
             <Money value={total} className="hero-amt" />
             <div className="summary-row">
               <div><p className="muted small">Your share</p><Money value={myShare} className="sub-amt" /></div>
@@ -469,7 +493,7 @@ function Trip({ id, user, r, toast }) {
             </div>
           </motion.section>
 
-          <GetApp sub="Opens right into this trip · offline · alerts" />
+          <GetApp sub="Opens right into this group · offline · alerts" />
           <AnimatePresence>
             {push === 'default' && data.members.length > 1 && (
               <motion.div className="card notify-card" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
@@ -540,7 +564,7 @@ function Trip({ id, user, r, toast }) {
               </motion.div>
             )}
           </AnimatePresence>
-          <div className="trip-end"><PlaceBackdrop name={data.trip.name} /></div>
+          <div className="trip-end"><PlaceBackdrop name={data.trip.name} travel={!!coverOf(data.trip.emoji).travel} /></div>
           <Fab onClick={() => r.openSheet('expense', null)} label="Add expense" />
           <ExpenseSheet key={r.data || 'new'} open={r.sheet === 'expense' && (r.data == null || !!editing)} onClose={r.back} trip={data} user={user} expense={editing}
             onSaved={(m) => { toast(m); load(); r.back(); }} />
@@ -550,10 +574,10 @@ function Trip({ id, user, r, toast }) {
   );
 }
 
-// A dim photo of the place behind the trip; the place's name in big letters when there is no photo.
-function PlaceBackdrop({ name }) {
+// Trips get a dim photo of the place; everything else, or no photo found, gets the name in big letters.
+function PlaceBackdrop({ name, travel }) {
   const [place, setPlace] = useState(null);
-  useEffect(() => { let on = true; findPlace(name).catch(() => ({})).then((p) => on && setPlace(p)); return () => { on = false; }; }, [name]);
+  useEffect(() => { let on = true; (travel ? findPlace(name) : Promise.resolve({})).catch(() => ({})).then((p) => on && setPlace(p)); return () => { on = false; }; }, [name, travel]);
   return (
     <>
       {place?.img && <a href={place.page} target="_blank" rel="noreferrer">Photo: Wikipedia</a>}
@@ -680,7 +704,7 @@ function ExpenseSheet({ open, onClose, trip, user, expense, onSaved }) {
             onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && set({ amount: e.target.value })} />
         </label>
         <label className="field"><span>What was it for?</span>
-          <input value={f.title} maxLength={80} placeholder="Dinner at Britto's"
+          <input value={f.title} maxLength={80} placeholder="Dinner, rent, movie tickets"
             onChange={(e) => { const title = e.target.value; const g = !f.picked && guessCategory(title); set({ title, ...(g ? { category: g } : {}) }); }} />
         </label>
         {!isSettle && (
@@ -794,7 +818,7 @@ function Join({ code, user, setUser, r }) {
   useEffect(() => { if (user && info && !busy) join(); }, [user, info]); // eslint-disable-line react-hooks/exhaustive-deps
   if (err) return <Screen k="join"><div className="empty"><h3>{err}</h3><Btn className="primary" onClick={() => r.go('/', { replace: true })}>Go home</Btn></div></Screen>;
   if (!info) return <Screen k="join"><div className="skeletons"><div className="skeleton tall" /></div></Screen>;
-  if (!user) return <Onboarding heading={`You're invited to\n${info.name}`} cta="Join trip" onDone={(u) => { setUser(u); join(); }} />;
+  if (!user) return <Onboarding heading={`You're invited to\n${info.name}`} cta="Join group" onDone={(u) => { setUser(u); join(); }} />;
   return (
     <Screen k="join">
       <div className="join">
@@ -802,7 +826,7 @@ function Join({ code, user, setUser, r }) {
         <p className="muted">You're invited to</p>
         <h1>{info.name}</h1>
         <div className="chips center">{info.members.map((n) => <span key={n} className="chip"><Avatar name={n} size={22} />{n}</span>)}</div>
-        <Btn className="primary big" disabled={busy} onClick={join}>{busy ? 'Joining…' : 'Join trip'} <ArrowRight size={18} /></Btn>
+        <Btn className="primary big" disabled={busy} onClick={join}>{busy ? 'Joining…' : 'Join group'} <ArrowRight size={18} /></Btn>
       </div>
     </Screen>
   );

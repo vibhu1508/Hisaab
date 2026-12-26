@@ -4,7 +4,7 @@ import * as webpush from 'web-push';
 
 const sql = neon(process.env.DATABASE_URL);
 if (process.env.VAPID_PRIVATE_KEY) webpush.setVapidDetails('https://hisaab-split.vercel.app', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
-const CATEGORIES = ['food', 'cafe', 'drinks', 'groceries', 'taxi', 'bus', 'train', 'flight', 'rental', 'fuel', 'stay', 'tickets', 'activities', 'shopping', 'other', 'settle'];
+const CATEGORIES = ['food', 'cafe', 'drinks', 'groceries', 'taxi', 'bus', 'train', 'flight', 'rental', 'fuel', 'stay', 'tickets', 'activities', 'shopping', 'rent', 'bills', 'household', 'other', 'settle'];
 
 let ready;
 const init = () =>
@@ -28,7 +28,7 @@ const str = (v, max, name) => {
 
 async function requireMember(tripId, userId) {
   const [m] = await sql`select 1 from members where trip_id = ${tripId} and user_id = ${userId}`;
-  if (!m) throw new HttpError(404, 'Trip not found');
+  if (!m) throw new HttpError(404, 'Group not found');
 }
 
 async function validateExpense(b, tripId) {
@@ -39,11 +39,11 @@ async function validateExpense(b, tripId) {
   const amount = b.amount;
   if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1e11) bad('Amount must be positive');
   const members = new Set((await sql`select user_id from members where trip_id = ${tripId}`).map((r) => r.user_id));
-  if (!members.has(b.paidBy)) bad('Payer is not in this trip');
+  if (!members.has(b.paidBy)) bad('Payer is not in this group');
   const splits = b.splits && typeof b.splits === 'object' ? b.splits : bad('Splits required');
   let sum = 0;
   for (const [uid, v] of Object.entries(splits)) {
-    if (!members.has(uid)) bad('Split includes someone outside the trip');
+    if (!members.has(uid)) bad('Split includes someone outside the group');
     if (!Number.isSafeInteger(v) || v < 0) bad('Bad split amount');
     sum += v;
   }
@@ -51,7 +51,7 @@ async function validateExpense(b, tripId) {
   let payers = null, paidBy = b.paidBy;
   if (b.payers && typeof b.payers === 'object') {
     const paid = Object.entries(b.payers).filter(([, v]) => v !== 0);
-    if (paid.some(([uid]) => !members.has(uid))) bad('Payer is not in this trip');
+    if (paid.some(([uid]) => !members.has(uid))) bad('Payer is not in this group');
     if (paid.some(([, v]) => !Number.isSafeInteger(v) || v < 0)) bad('Bad paid amount');
     if (paid.reduce((a, [, v]) => a + v, 0) !== amount) bad('Paid amounts do not add up to the total');
     paidBy = paid.sort((x, y) => y[1] - x[1])[0][0];
@@ -121,7 +121,7 @@ const actions = {
       if (!u) bad('Your profile is already linked to a different Google account');
       return { ...u, google: true };
     }
-    const u = { id: randomUUID(), token: randomBytes(24).toString('base64url'), name: String(g.name || 'Traveller').trim().slice(0, 40) || 'Traveller' };
+    const u = { id: randomUUID(), token: randomBytes(24).toString('base64url'), name: String(g.name || 'Friend').trim().slice(0, 40) || 'Friend' };
     await sql`insert into users(id, token, name, google_id) values (${u.id}, ${u.token}, ${u.name}, ${g.id})`;
     return { ...u, google: true };
   },
@@ -144,7 +144,7 @@ const actions = {
       order by t.created_at desc`;
   },
   async createTrip(b, me) {
-    const trip = { id: randomUUID(), name: str(b.name, 60, 'Trip name'), emoji: typeof b.emoji === 'string' ? b.emoji.slice(0, 8) : '✈️', invite: randomBytes(6).toString('base64url') };
+    const trip = { id: randomUUID(), name: str(b.name, 60, 'Group name'), emoji: typeof b.emoji === 'string' ? b.emoji.slice(0, 8) : '✈️', invite: randomBytes(6).toString('base64url') };
     await sql`insert into trips(id, name, emoji, invite, created_by) values (${trip.id}, ${trip.name}, ${trip.emoji}, ${trip.invite}, ${me.id})`;
     await sql`insert into members(trip_id, user_id) values (${trip.id}, ${me.id})`;
     return trip;

@@ -28,7 +28,7 @@ input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px dashed var(--fg); outline-offset: 2px; }
 
 /* notched "pixel rounded" corners */
-.px, .card, .summary, .hero, .sheet, .tile, .field input, .field textarea, .seg, .chip, .toast, .cat, .pick, .empty, .join-icon {
+.px, .card, .summary, .hero, .sheet, .tile, .field input, .field textarea, .seg, .chip, .toast, .cat, .empty, .join-icon {
   clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
     100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%,
     8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
@@ -156,11 +156,6 @@ button.card:active { border-color: #fff; background: var(--card2); }
 .cat-label { font-size: 9.5px; font-family: var(--label); white-space: nowrap; }
 .cat.on { color: #000; border-color: #fff; }
 
-.icon-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.pick { position: relative; height: 54px; display: grid; place-items: center; background: var(--card2); border: 2px solid var(--line); }
-.pick > svg { position: relative; z-index: 1; }
-.pick.on { color: #000; border-color: #fff; }
-.pick-bg { position: absolute; inset: 0; background: #fff; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips.center { justify-content: center; }

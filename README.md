@@ -4,35 +4,45 @@
 
 # Hisaab
 
-**Split trip money, fair and square.**
+**Split any bill, fair and square.**
 
-A trip expense splitter in ₹, with a black and white pixel-art look. Works offline. Runs in the browser and as an Android app.
+An expense splitter in ₹ for shared homes, nights out, activities and trips, with a black and white pixel-art look. Works offline. Runs in the browser and as an Android app.
 
 [**Open the app**](https://hisaab-split.vercel.app) · [**Get the Android APK**](https://hisaab-split.vercel.app/hisaab.apk) · [**Watch with sound**](docs/hisaab.mp4)
 
 <br>
 
-<a href="docs/hisaab.mp4"><img src="docs/hisaab.webp" width="800" alt="A 53-second tour of Hisaab: opening the app, creating a trip, adding and splitting expenses, working offline, analytics and settling up"></a>
+<a href="docs/hisaab.mp4"><img src="docs/hisaab.webp" width="800" alt="A 56-second tour of Hisaab: opening the app, making groups for a flat, dinners, football and a trip, splitting expenses, working offline, analytics and settling up"></a>
 
-<sub>The full 53-second film, silent here. <a href="docs/hisaab.mp4"><b>▶ Play it with voiceover and music</b></a></sub>
+<sub>The full 56-second film, silent here. <a href="docs/hisaab.mp4"><b>▶ Play it with voiceover and music</b></a></sub>
 
 </div>
 
 ## Screens
 
-| Every expense | Add one | Where it went | Settle up |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/trip.jpg" width="200" alt="Trip screen with the total, your share, what you owe and the expense list"> | <img src="docs/add.jpg" width="200" alt="Add expense sheet with Taxi picked automatically for Cab to Rohtang"> | <img src="docs/analytics.jpg" width="200" alt="Day by day spending chart, coloured by type"> | <img src="docs/settle.jpg" width="200" alt="Balances per person and the payments that settle them"> |
+| Every group | Shared home | Add one | Where it went | Settle up |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/groups.jpg" width="160" alt="Home screen with groups for a flat, Friday dinners, Sunday turf, a birthday and a Goa trip"> | <img src="docs/flat.jpg" width="160" alt="A shared flat with its total, your share, what you get back and the expense list"> | <img src="docs/add.jpg" width="160" alt="Add expense sheet with Rent picked automatically for January rent"> | <img src="docs/analytics.jpg" width="160" alt="December spending by type, with home and bills the largest"> | <img src="docs/settle.jpg" width="160" alt="Balances per person and the payments that settle them"> |
+
+## What people split
+
+| | For example |
+| --- | --- |
+| **Shared homes** | Rent, electricity, wifi, groceries, the maid, repairs |
+| **Going out** | Dinners, drinks, movies, birthdays, the cab home |
+| **Activities** | Turf bookings, badminton courts, concerts, treks |
+| **Trips** | Tickets, hotels, fuel, food, everything on the way |
+| **Anything else** | Office lunches, a farewell gift, one-off shared bills |
 
 ## What it does
 
-**Start a trip**
-- Name it, pick a cover, share one invite link. Friends join with just a name.
-- Link a Google account to open your trips on any phone.
+**Start a group**
+- Pick what it is for, name it, share one invite link. Friends join with just a name.
+- Link a Google account to open your groups on any phone.
 - A trip named after a place gets a photo of it behind the header.
 
 **Log an expense**
-- Type "Cab to Rohtang" and the Taxi category picks itself.
+- Type "January rent" and Rent picks itself. "Cab to Rohtang" becomes Taxi.
 - Split equally, by percentage or in exact rupees, between everyone or only some of you.
 - Several people paid one bill? Enter what each put in.
 - Mark bus, train and flight tickets as going, return or both ways. Add a note or an earlier date.
@@ -42,7 +52,8 @@ A trip expense splitter in ₹, with a black and white pixel-art look. Works off
 - Friends get a notification when someone adds an expense.
 
 **See where it went**
-- Spending by type, by day and by person, for the whole trip or just you.
+- Spending by type, by day and by person, for everyone or just you.
+- Groups that run for months, such as a flat, can be viewed one month at a time.
 - Understands English, Hinglish and common Hindi names, such as "chai", "khana" and "कपड़े".
 
 **Settle up**
