@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import { LOGO_PX, LOGO_SIZE, logoPath } from './logo.js';
 import Analytics from './Analytics.jsx';
-import { LEGS, legOf, phrases, withLeg } from './stats.js';
+import { LEGS, legOf, phrases, withLeg, ymd } from './stats.js';
+import { downloadStatement, statement } from './statement.js';
 import { findPlace } from './place.js';
 import { computeSplits, payersOf, balances, settlements, inr, toPaise } from './split.js';
 
@@ -512,6 +513,7 @@ function Trip({ id, user, r, toast }) {
             ))}
           </div>
 
+          {tab !== 'expenses' && data.expenses.length > 0 && <Btn className="ghost big statement-btn" onClick={() => r.openSheet('statement')}><Download size={16} /> Statement PDF</Btn>}
           <AnimatePresence mode="wait">
             {tab === 'expenses' ? (
               <motion.div key="ex" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.25 }}>
@@ -568,6 +570,7 @@ function Trip({ id, user, r, toast }) {
           <Fab onClick={() => r.openSheet('expense', null)} label="Add expense" />
           <ExpenseSheet key={r.data || 'new'} open={r.sheet === 'expense' && (r.data == null || !!editing)} onClose={r.back} trip={data} user={user} expense={editing}
             onSaved={(m) => { toast(m); load(); r.back(); }} />
+          <StatementSheet open={r.sheet === 'statement'} onClose={r.back} data={data} me={user.id} onSaved={() => { toast('Statement downloaded'); r.back(); }} />
         </>
       )}
     </Screen>
@@ -631,9 +634,47 @@ function Balances({ data, net, names, user, onSettled }) {
   );
 }
 
-// Local calendar date, as <input type="date"> wants it.
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const yearAgo = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 1); d.setDate(d.getDate() + 1); return ymd(d); };
+
+function StatementSheet({ open, onClose, data, me, onSaved }) {
+  const { trip, members, expenses } = data;
+  const [who, setWho] = useState('');
+  const [picked, setPicked] = useState({}); // untouched dates cover the whole group, first expense to last
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => { if (open) { setPicked({}); setErr(''); } }, [open]);
+  const days = expenses.map((e) => ymd(new Date(e.created_at))).sort();
+  const from = picked.from || days[0], to = picked.to || days.at(-1);
+  const s = statement(members, expenses, from, to, who);
+  const save = async () => {
+    setBusy(true); setErr('');
+    try { await downloadStatement({ trip, members, expenses, from, to, who }); onSaved(); }
+    catch (e) { console.error(e); setErr("Couldn't make the PDF. Try again, or pick fewer days."); }
+    setBusy(false);
+  };
+  return (
+    <Sheet open={open} onClose={onClose} title="Statement PDF">
+      <div className="stack">
+        <p className="muted small">Who paid, for whom and for what, with the totals. Change the dates for just a part of it.</p>
+        {members.length > 1 && (
+          <div className="chips">
+            {[['', 'Everyone'], [me, 'Just me']].map(([id, label]) => (
+              <button type="button" key={id} className={`chip many ${who === id ? 'on' : ''}`} aria-pressed={who === id} onClick={() => setWho(id)}>{label}</button>
+            ))}
+          </div>
+        )}
+        <div className="dates">
+          {[['from', 'From', from], ['to', 'To', to]].map(([k, label, v]) => (
+            <label key={k} className="field"><span>{label}</span><input type="date" value={v || ''} onChange={(e) => setPicked({ ...picked, [k]: e.target.value })} /></label>
+          ))}
+        </div>
+        <p className="small">{from > to ? 'The From date is after the To date.' : s.items.length ? `${s.count} expense${s.count === 1 ? '' : 's'}, ${inr(s.total)} ${who ? 'spent by you' : 'in total'}` : 'Nothing was logged on these dates.'}</p>
+        {err && <p className="err">{err}</p>}
+        <Btn className="primary big" disabled={busy || !s.items.length} onClick={save}><Download size={16} /> {busy ? 'Making PDF…' : 'Download PDF'}</Btn>
+      </div>
+    </Sheet>
+  );
+}
 
 function ExpenseSheet({ open, onClose, trip, user, expense, onSaved }) {
   const members = trip.members;

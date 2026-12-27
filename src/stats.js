@@ -86,6 +86,9 @@ export function withLeg(title, leg) {
   return title.toLowerCase().endsWith(tag) ? base : base.slice(0, 80 - tag.length) + tag;
 }
 
+// Local calendar date, as <input type="date"> wants it.
+export const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 /** The day it happened: "20th dinner" typed on the 21st belongs to the 20th. */
 export function dayOf({ title, created_at }) {

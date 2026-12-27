@@ -279,3 +279,6 @@ button.an-row { min-height: 40px; }
 .chip.many { padding: 9px 12px; }
 .field input[type='date'] { font-family: var(--body); min-height: 50px; }
 .link { align-self: flex-start; padding: 6px 0; text-decoration: underline; color: var(--muted); }
+.statement-btn { margin-bottom: 16px; }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dates input { min-width: 0; padding: 13px 8px; font-size: 14px; }
