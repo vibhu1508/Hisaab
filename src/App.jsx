@@ -498,7 +498,7 @@ function Trip({ id, user, r, toast }) {
             {push === 'default' && data.members.length > 1 && (
               <motion.div className="card notify-card" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
                 <motion.span className="tile" animate={{ rotate: [0, -14, 12, -8, 0] }} transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 2.5 }}><Bell size={20} /></motion.span>
-                <span className="grow"><b>Get notified</b><span className="muted small">when someone adds an expense</span></span>
+                <span className="grow"><b>Get notified</b><span className="muted small">when someone adds, edits or deletes an expense</span></span>
                 <Btn className="primary" onClick={turnOnPush}>Turn on</Btn>
               </motion.div>
             )}

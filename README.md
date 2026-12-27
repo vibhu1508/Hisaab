@@ -49,7 +49,7 @@ An expense splitter in ₹ for shared homes, nights out, activities and trips, w
 
 **No network? Keep going**
 - Expenses added offline show up at once and sync when you are back online.
-- Friends get a notification when someone adds an expense.
+- Friends get a notification when someone adds, edits or deletes an expense.
 
 **See where it went**
 - Spending by type, by day and by person, for everyone or just you.

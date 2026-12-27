@@ -67,14 +67,14 @@ const when = (v) => {
 };
 
 const inr = (p) => '₹' + (p / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-async function notify(tripId, me, e) {
+async function notify(tripId, me, e, did = 'added') {
   if (!process.env.VAPID_PRIVATE_KEY) return;
   const subs = await sql`select p.endpoint, p.sub, t.name as trip from push_subs p join members m on m.user_id = p.user_id and m.trip_id = ${tripId}
     join trips t on t.id = ${tripId} where p.user_id <> ${me.id}`;
   const settle = e.category === 'settle';
   await Promise.allSettled(subs.map(async (s) => {
     const payload = JSON.stringify({
-      title: settle ? `${me.name} settled up ${inr(e.amount)}` : `${me.name} added ${inr(e.amount)}`,
+      title: `${me.name} ${settle ? (did === 'added' ? 'settled up' : `${did} a settlement of`) : did} ${inr(e.amount)}`,
       body: settle ? s.trip : `${e.title} · ${s.trip}`,
       url: `/t/${tripId}`, tag: tripId,
     });
@@ -186,9 +186,10 @@ const actions = {
     await requireMember(b.tripId, me.id);
     const e = await validateExpense(b, b.tripId);
     const at = b.createdAt === undefined ? null : when(b.createdAt) || bad('Pick a date within the last year');
-    await sql`update expenses set title = ${e.title}, category = ${e.category}, amount = ${e.amount}, paid_by = ${e.paidBy}, payers = ${e.payers && JSON.stringify(e.payers)},
+    const rows = await sql`update expenses set title = ${e.title}, category = ${e.category}, amount = ${e.amount}, paid_by = ${e.paidBy}, payers = ${e.payers && JSON.stringify(e.payers)},
       splits = ${JSON.stringify(e.splits)}, split_mode = ${e.splitMode}, note = ${e.note}, created_at = coalesce(${at}::timestamptz, created_at)
-      where id = ${b.id} and trip_id = ${b.tripId}`;
+      where id = ${b.id} and trip_id = ${b.tripId} returning id`;
+    if (rows.length) await notify(b.tripId, me, e, 'edited');
     return { id: b.id };
   },
   async subscribe(b, me) {
@@ -203,7 +204,8 @@ const actions = {
   },
   async deleteExpense(b, me) {
     await requireMember(b.tripId, me.id);
-    await sql`delete from expenses where id = ${b.id} and trip_id = ${b.tripId}`;
+    const [gone] = await sql`delete from expenses where id = ${b.id} and trip_id = ${b.tripId} returning title, category, amount::float8 as amount`;
+    if (gone) await notify(b.tripId, me, gone, 'deleted');
     return { ok: true };
   },
 };
